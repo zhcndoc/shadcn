@@ -1,0 +1,124 @@
+---
+title: 上下文
+description: 显示对话已使用的上下文窗口容量。
+base: base
+component: true
+---
+
+<ComponentPreview
+  styleName="base-rhea"
+  name="context-demo"
+  previewClassName="h-auto"
+/>
+
+上下文模式显示对话占用了多少模型的上下文窗口容量。它由一张[悬停卡片](/docs/components/base/hover-card)和一条[进度条](/docs/components/base/progress)组成。
+
+## 安装 [#installation]
+
+上下文模式由[悬停卡片](/docs/components/base/hover-card)和[进度条](/docs/components/base/progress)组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add hover-card progress
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add hover-card progress
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="hover-card"
+  title="components/ui/hover-card.tsx"
+  styleName="base-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+<HoverCard>
+  <HoverCardTrigger
+    delay={10}
+    closeDelay={100}
+    render={<Button variant="outline" size="sm" />}
+  >
+    {percent}% context
+  </HoverCardTrigger>
+  <HoverCardContent className="flex w-64 flex-col gap-3">
+    <div className="flex items-center justify-between gap-3 text-sm">
+      <span className="font-medium">Context</span>
+      <span className="text-muted-foreground">
+        {used} / {limit}
+      </span>
+    </div>
+    <Progress value={percent} aria-label="Context used" />
+  </HoverCardContent>
+</HoverCard>
+```
+
+## AI SDK
+
+从智能体消息的元数据中读取用量。流式传输结束时会调用 `messageMetadata`。
+
+```ts showLineNumbers title="app/api/chat/route.ts"
+return result.toUIMessageStreamResponse({
+  messageMetadata: ({ part }) => {
+    if (part.type === "finish") {
+      return { usage: part.totalUsage }
+    }
+  },
+})
+```
+
+```tsx showLineNumbers
+const usage = message.metadata?.usage
+const used = (usage?.inputTokens ?? 0) + (usage?.outputTokens ?? 0)
+const percent = Math.round((used / limit) * 100)
+```
+
+`limit` 是模型的上下文窗口大小。AI SDK 不会发送这个值，请根据所用模型设置。
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 Context，项目中就有一个 `components/ai-elements/context.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用悬停卡片和进度条重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/context.tsx from AI SDK Elements to the shadcn/ui Hover Card and Progress components.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install the components: npx shadcn@latest add hover-card progress button
+2. Read https://ui.shadcn.com/docs/ai-elements/base/context.md and build Context the same way.
+3. Rebuild each part:
+   - Context renders a HoverCard. Keep usedTokens, maxTokens, usage and modelId in its context.
+   - ContextTrigger renders a HoverCardTrigger with render={<Button variant="outline" size="sm" />}, showing the percent used. Set delay and closeDelay on the trigger.
+   - ContextContent renders a HoverCardContent.
+   - ContextContentHeader renders the used and max tokens, and a Progress with aria-label="Context used".
+   - Keep ContextContentBody, ContextContentFooter and the usage parts as they are.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```

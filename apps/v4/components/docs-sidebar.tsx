@@ -27,6 +27,10 @@ const TOP_LEVEL_SECTIONS = [
     href: "/docs/components",
   },
   {
+    name: "AI Elements",
+    href: "/docs/ai-elements",
+  },
+  {
     name: "安装",
     href: "/docs/installation",
   },

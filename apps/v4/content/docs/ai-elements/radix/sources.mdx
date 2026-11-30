@@ -1,0 +1,161 @@
+---
+title: 来源
+description: 显示智能体在回复中引用的链接。
+base: radix
+component: true
+---
+
+<ComponentPreview
+  styleName="radix-rhea"
+  name="sources-demo"
+  previewClassName="h-auto"
+/>
+
+来源用一行列出智能体在回复中引用的链接。该行会显示链接数量，例如“使用了 3 个来源”，展开后可查看各个链接。
+
+来源由 `Trace` 构建，使用 `TraceCollapsible` 显示链接列表。
+
+## 安装 [#installation]
+
+来源由 [Trace](/docs/components/radix/trace) 组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add trace
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add collapsible
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="trace"
+  title="components/ui/trace.tsx"
+  styleName="radix-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceCollapsible>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceIcon>
+          <GlobeIcon />
+        </TraceIcon>
+        <TraceTitle>Used {sources.length} sources</TraceTitle>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>
+      <Trace>
+        {sources.map((source) => (
+          <a
+            key={source.url}
+            href={source.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <TraceLine>
+              <TraceIcon>
+                <GlobeIcon />
+              </TraceIcon>
+              <TraceTitle>
+                {source.title ?? new URL(source.url).hostname}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </TraceTitle>
+              <TraceIcon>
+                <ArrowUpRightIcon />
+              </TraceIcon>
+            </TraceLine>
+          </a>
+        ))}
+      </Trace>
+    </TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
+## AI SDK
+
+收集消息中的 `source-url` 部分，并渲染在正文之后。智能体可能会多次引用同一个页面，因此请按 `url` 去重。
+
+```tsx showLineNumbers
+const sources = message.parts
+  .filter((part) => part.type === "source-url")
+  .filter(
+    (part, index, all) =>
+      all.findIndex((other) => other.url === part.url) === index
+  )
+```
+
+`source-url` 部分的 `title` 为可选项。省略时使用 URL 的主机名。
+
+## 无障碍 [#accessibility]
+
+每个来源都是列表中的一个普通链接。
+
+- 链接会在新标签页中打开。添加 `sr-only` 文本，例如“（在新标签页中打开）”，以便屏幕阅读器读出。
+- 箭头图标是装饰性的。标题就是链接名称。
+- 触发器中的计数，例如“使用了 3 个来源”，告诉用户展开后会看到什么。
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 Sources，项目中就有一个 `components/ai-elements/sources.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用 Trace 重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/sources.tsx from AI SDK Elements to the shadcn/ui Trace component.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install Trace: npx shadcn@latest add trace
+2. Read https://ui.shadcn.com/docs/ai-elements/radix/sources.md and build Sources the same way.
+3. Rebuild each part:
+   - Sources renders a Trace with a TraceCollapsible.
+   - SourcesTrigger renders a TraceCollapsibleTrigger with a TraceLine, a TraceIcon and a TraceTitle that uses count, like "Used 3 sources".
+   - SourcesContent renders a TraceCollapsibleContent with a Trace for the links.
+   - Source renders a link that wraps a TraceLine, with a TraceIcon and a TraceTitle for its title. Add "(opens in a new tab)" in an sr-only span.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```
+
+## API 参考 [#api-reference]
+
+参见 [Trace](/docs/components/radix/trace#api-reference)。

@@ -1,0 +1,191 @@
+---
+title: 思维链
+description: 显示一条可展开的摘要，展开后可查看智能体执行的步骤。
+base: aria
+component: true
+---
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="chain-of-thought-demo"
+  previewClassName="h-auto"
+/>
+
+思维链是一条可以展开查看智能体执行步骤的摘要。摘要说明发生了什么，例如“分 3 步完成检索”。展开后，每个步骤各占一行。
+
+思维链由 `Trace` 构建，使用 `TraceCollapsible` 显示摘要。
+
+## 安装 [#installation]
+
+思维链由 [Trace](/docs/components/aria/trace)、[代码块](/docs/components/aria/code-block)和[徽章](/docs/components/aria/badge)组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add trace code-block badge
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add collapsible code-block badge
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="trace"
+  title="components/ui/trace.tsx"
+  styleName="aria-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceCollapsible defaultExpanded>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceIcon>
+          <CircleCheckIcon />
+        </TraceIcon>
+        <TraceTitle>Researched in 3 steps</TraceTitle>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>
+      <Trace>
+        <TraceLine>
+          <TraceIcon>
+            <CircleCheckIcon />
+          </TraceIcon>
+          <TraceTitle>Read the build log for dpl_8Kx2</TraceTitle>
+        </TraceLine>
+        <TraceLine>
+          <TraceIcon>
+            <CircleCheckIcon />
+          </TraceIcon>
+          <TraceTitle>Searched the web for next.js image cache key</TraceTitle>
+        </TraceLine>
+        <TraceLine>
+          <TraceIcon>
+            <CircleCheckIcon />
+          </TraceIcon>
+          <TraceTitle>Searched the code for cacheKey</TraceTitle>
+        </TraceLine>
+      </Trace>
+    </TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
+## 步骤 [#steps]
+
+每个步骤都是一条 `TraceLine`。设置它的 `status`，并根据状态编写标题。
+
+| 步骤 | `status` | 标题 |
+| ----------------- | ----------- | ----------------------------- |
+| 运行中 | `"running"` | 正在搜索…… |
+| 已完成，可查看详情 | 无 | 已搜索…… |
+| 已完成，可跳转 | 无 | 已阅读图像组件文档 |
+| 失败 | `"error"` | 搜索失败…… |
+
+## 搜索结果 [#search-results]
+
+如果某个步骤进行了网页搜索，在该步骤的内容中用一个 `Badge` 显示每个主机名。
+
+```tsx showLineNumbers
+<TraceCollapsibleContent className="flex flex-wrap gap-1.5">
+  {results.map((result) => (
+    <Badge key={result.url} variant="secondary">
+      {new URL(result.url).hostname}
+    </Badge>
+  ))}
+</TraceCollapsibleContent>
+```
+
+## AI SDK
+
+将每个工具部分渲染为一个步骤。在工具部分流式传输且回复尚未开始时，`running` 为真。根据各步骤设置摘要的状态和标题。步骤运行期间展开摘要，参见 [Trace](/docs/components/aria/trace#open-state)。
+
+```tsx showLineNumbers
+const [open, setOpen] = React.useState<boolean>()
+const running = streaming && !answering
+const failed = steps.filter((part) => part.state === "output-error").length
+
+<TraceCollapsible isExpanded={open ?? running} onExpandedChange={setOpen}>
+  <TraceCollapsibleTrigger>
+    <TraceLine status={running ? "running" : failed > 0 ? "error" : undefined}>
+      <TraceTitle>
+        {running ? "Researching" : `Researched in ${steps.length} steps`}
+      </TraceTitle>
+    </TraceLine>
+  </TraceCollapsibleTrigger>
+  <TraceCollapsibleContent>
+    <Trace>
+      {steps.map((part) => (
+        <StepLine key={part.toolCallId} part={part} streaming={streaming} />
+      ))}
+    </Trace>
+  </TraceCollapsibleContent>
+</TraceCollapsible>
+```
+
+`StepLine` 将一个工具部分渲染为一条 `TraceLine`，参见[工具](/docs/ai-elements/aria/tool#states)。
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 ChainOfThought，项目中就有一个 `components/ai-elements/chain-of-thought.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用 Trace 和徽章重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/chain-of-thought.tsx from AI SDK Elements to the shadcn/ui Trace and Badge components.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install the components: npx shadcn@latest add trace badge
+2. Read https://ui.shadcn.com/docs/ai-elements/aria/chain-of-thought.md and build Chain of Thought the same way.
+3. Rebuild each part:
+   - ChainOfThought renders a Trace with a TraceCollapsible. Pass open, defaultOpen and onOpenChange to the TraceCollapsible as isExpanded, defaultExpanded and onExpandedChange.
+   - ChainOfThoughtHeader renders a TraceCollapsibleTrigger with a TraceLine, a TraceIcon and a TraceTitle, like "Researched in 3 steps".
+   - ChainOfThoughtContent renders a TraceCollapsibleContent with a Trace for the steps.
+   - ChainOfThoughtStep renders a TraceLine. Its icon goes in a TraceIcon, its label in a TraceTitle and its description in a TraceDescription. Map status "active" to "running", "pending" to "pending", and "complete" to no status.
+   - ChainOfThoughtSearchResults renders a flex-wrap list, and ChainOfThoughtSearchResult a Badge with variant="secondary".
+   - Keep ChainOfThoughtImage as it is.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```
+
+## API 参考 [#api-reference]
+
+参见 [Trace](/docs/components/aria/trace#api-reference)。

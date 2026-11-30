@@ -1,0 +1,304 @@
+---
+title: AI Elements
+description: 由 shadcn/ui 组件构建的智能体界面模式。
+---
+
+AI Elements 是一组用于构建智能体界面的模式。每种模式都由 shadcn/ui 组件组合而成，可以直接复制到项目中。无需安装软件包。代码由你自己维护。
+
+[聊天](/docs/ai-elements/base/chat)是在[消息滚动器](/docs/components/base/message-scroller)中展示多轮[消息](/docs/ai-elements/base/message)。智能体在一轮对话中执行的步骤，例如[推理](/docs/ai-elements/base/reasoning)、[工具](/docs/ai-elements/base/tool)和[计划](/docs/ai-elements/base/plan)，均基于 [Trace](/docs/components/base/trace) 构建，因此每个步骤都采用相同的结构。
+
+**正在构建聊天机器人？** 可以从[聊天机器人模板](https://github.com/shadcn-ui/chatbot-template)开始。它是一个使用 AI SDK 和 shadcn/ui 构建的 Next.js 应用，支持流式聊天、工具调用、网页搜索和追问。
+
+**之前用过 [elements.ai-sdk.dev](https://elements.ai-sdk.dev)？** 参见[从 AI SDK Elements 迁移](#migrating-from-ai-sdk-elements)。
+
+## 模式 [#patterns]
+
+<div className="mt-6 grid gap-4 sm:grid-cols-2">
+  <LinkedCard
+    href="/docs/ai-elements/base/chain-of-thought"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">思维链</div>
+    <div className="leading-relaxed text-muted-foreground">
+      一条摘要，展开后可以查看智能体执行的步骤。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/chat"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">聊天</div>
+    <div className="leading-relaxed text-muted-foreground">
+      对话线程。回复流式传输时，消息滚动器会保留你的阅读位置。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/checkpoint"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">检查点</div>
+    <div className="leading-relaxed text-muted-foreground">
+      对话中可以返回的位置。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/confirmation"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">确认</div>
+    <div className="leading-relaxed text-muted-foreground">
+      让用户在工具运行前选择批准或拒绝。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/context"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">上下文</div>
+    <div className="leading-relaxed text-muted-foreground">
+      对话已使用的上下文窗口容量。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/file-tree"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">文件树</div>
+    <div className="leading-relaxed text-muted-foreground">
+      以目录树呈现智能体修改的文件。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/inline-citation"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">行内引用</div>
+    <div className="leading-relaxed text-muted-foreground">
+      悬停时可展开的行内来源引用。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/message"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">消息</div>
+    <div className="leading-relaxed text-muted-foreground">
+      一轮对话。用户的消息，以及智能体的回复和操作。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/model-selector"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">模型选择器</div>
+    <div className="leading-relaxed text-muted-foreground">
+      两个菜单。一个选择智能体使用的模型，另一个选择推理强度。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/plan"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">计划</div>
+    <div className="leading-relaxed text-muted-foreground">
+      智能体计划执行的步骤及进度。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/prompt-input"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">提示词输入框</div>
+    <div className="leading-relaxed text-muted-foreground">
+      带附件和发送按钮的消息输入框。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/queue"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">队列</div>
+    <div className="leading-relaxed text-muted-foreground">
+      智能体的待办清单，分为待完成和已完成两部分。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/reasoning"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">推理</div>
+    <div className="leading-relaxed text-muted-foreground">
+      实时显示智能体的推理过程。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/sources"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">来源</div>
+    <div className="leading-relaxed text-muted-foreground">
+      智能体在回复中引用的链接。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/stack-trace"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">堆栈跟踪</div>
+    <div className="leading-relaxed text-muted-foreground">
+      失败的工具调用及其堆栈帧。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/subagent"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">子智能体</div>
+    <div className="leading-relaxed text-muted-foreground">
+      子智能体的一次运行，包括工具调用和结果。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/suggestion"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">建议</div>
+    <div className="leading-relaxed text-muted-foreground">
+      点击即可发送给智能体的简短提示词。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/task"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">任务</div>
+    <div className="leading-relaxed text-muted-foreground">
+      实时显示智能体正在执行的步骤。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/terminal"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">终端</div>
+    <div className="leading-relaxed text-muted-foreground">
+      智能体运行的命令及其流式输出。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/test-results"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">测试结果</div>
+    <div className="leading-relaxed text-muted-foreground">
+      智能体运行的测试，包括测试套件和失败项。
+    </div>
+  </LinkedCard>
+  <LinkedCard
+    href="/docs/ai-elements/base/tool"
+    className="items-start gap-1 p-6 text-sm md:p-6"
+  >
+    <div className="font-medium">工具</div>
+    <div className="leading-relaxed text-muted-foreground">
+      智能体发起的一次工具调用，从输入到输出。
+    </div>
+  </LinkedCard>
+</div>
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你此前使用过 [elements.ai-sdk.dev](https://elements.ai-sdk.dev) 的 AI SDK Elements，可以了解以下变化。
+
+### 现有项目 [#existing-projects]
+
+你无需迁移。安装 elements.ai-sdk.dev 的组件时，代码就已复制到你的项目中。代码归你所有，可以照常运行。
+
+要将某个封装迁移到 shadcn/ui 组件，请使用对应模式页面的**从 AI SDK Elements 迁移**一节中的提示词。将提示词粘贴到你的编程智能体中。它会用 Trace、代码块和其他 shadcn/ui 组件重新实现 `components/ai-elements` 中的文件，并保留每个导出及其属性，原有调用代码可以照常使用。
+
+例如，[队列](/docs/ai-elements/base/queue#migrating-from-ai-sdk-elements)的提示词用 Trace 重新实现 `queue.tsx`，[行内引用](/docs/ai-elements/base/inline-citation#migrating-from-ai-sdk-elements)的提示词则用悬停卡片重新实现 `inline-citation.tsx`。
+
+### 各元素的替代方案 [#what-replaces-each-element]
+
+下表列出 AI SDK Elements 中的各个文件，以及相应的 shadcn/ui 模式或组件。
+
+| AI SDK Elements        | shadcn/ui                                                   |
+| ---------------------- | ----------------------------------------------------------- |
+| `agent.tsx` | [子智能体](/docs/ai-elements/base/subagent) |
+| `attachments.tsx` | [附件](/docs/components/base/attachment) |
+| `chain-of-thought.tsx` | [思维链](/docs/ai-elements/base/chain-of-thought) |
+| `checkpoint.tsx` | [检查点](/docs/ai-elements/base/checkpoint) |
+| `code-block.tsx` | [代码块](/docs/components/base/code-block) |
+| `commit.tsx`           | [Trace](/docs/components/base/trace#commit)                 |
+| `confirmation.tsx` | [确认](/docs/ai-elements/base/confirmation) |
+| `context.tsx` | [上下文](/docs/ai-elements/base/context) |
+| `conversation.tsx` | [聊天](/docs/ai-elements/base/chat) |
+| `file-tree.tsx` | [文件树](/docs/ai-elements/base/file-tree) |
+| `inline-citation.tsx` | [行内引用](/docs/ai-elements/base/inline-citation) |
+| `message.tsx` | [消息](/docs/ai-elements/base/message) |
+| `model-selector.tsx` | [模型选择器](/docs/ai-elements/base/model-selector) |
+| `plan.tsx` | [计划](/docs/ai-elements/base/plan) |
+| `prompt-input.tsx` | [提示词输入框](/docs/ai-elements/base/prompt-input) |
+| `question.tsx` | [问卷](/docs/components/base/questionnaire) |
+| `queue.tsx` | [队列](/docs/ai-elements/base/queue) |
+| `reasoning.tsx` | [推理](/docs/ai-elements/base/reasoning) |
+| `shimmer.tsx`          | [shimmer](/docs/utils/shimmer)                              |
+| `sources.tsx` | [来源](/docs/ai-elements/base/sources) |
+| `stack-trace.tsx` | [堆栈跟踪](/docs/ai-elements/base/stack-trace) |
+| `suggestion.tsx` | [建议](/docs/ai-elements/base/suggestion) |
+| `task.tsx` | [任务](/docs/ai-elements/base/task) |
+| `terminal.tsx` | [终端](/docs/ai-elements/base/terminal) |
+| `test-results.tsx` | [测试结果](/docs/ai-elements/base/test-results) |
+| `tool.tsx` | [工具](/docs/ai-elements/base/tool) |
+
+### 没有直接替代方案的元素 [#elements-without-a-replacement]
+
+我们统计了这些元素的使用频率，发现它们使用较少，因此没有重新实现。它们的结构都很简单，可以用下表中的现有 shadcn/ui 组件组合实现。
+
+你已安装的副本仍可使用。如果你还需要其中某个元素，可以[提交问题](https://github.com/shadcn-ui/ui/issues/new?template=feature_request.yml)，我们会协助你构建。
+
+| AI SDK Elements | 构建方式 |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `artifact.tsx` | [卡片](/docs/components/base/card)、[按钮](/docs/components/base/button)和[工具提示](/docs/components/base/tooltip) |
+| `audio-player.tsx` | `audio` 元素，搭配[按钮组](/docs/components/base/button-group)和[滑块](/docs/components/base/slider) |
+| `canvas.tsx`、`connection.tsx`、`controls.tsx`、`edge.tsx`、`node.tsx`、`panel.tsx` 和 `toolbar.tsx` | [React Flow](https://reactflow.dev)，搭配[卡片](/docs/components/base/card)和[按钮组](/docs/components/base/button-group) |
+| `environment-variables.tsx` | [Item](/docs/components/base/item)、[徽章](/docs/components/base/badge)和[开关](/docs/components/base/switch) |
+| `image.tsx` | `img` 元素 |
+| `jsx-preview.tsx` | JSX 解析器，例如 [react-jsx-parser](https://github.com/TroyAlford/react-jsx-parser) |
+| `mic-selector.tsx` 和 `voice-selector.tsx` | [组合框](/docs/components/base/combobox) |
+| `open-in-chat.tsx` | [下拉菜单](/docs/components/base/dropdown-menu) |
+| `package-info.tsx` | [Item](/docs/components/base/item) 和[徽章](/docs/components/base/badge) |
+| `persona.tsx` | [Rive](https://rive.app) 动画 |
+| `sandbox.tsx` | [Trace](/docs/components/base/trace)、[选项卡](/docs/components/base/tabs)和[代码块](/docs/components/base/code-block) |
+| `schema-display.tsx` | [可折叠面板](/docs/components/base/collapsible)、[徽章](/docs/components/base/badge)和[代码块](/docs/components/base/code-block) |
+| `snippet.tsx` | [输入组](/docs/components/base/input-group) |
+| `speech-input.tsx` | [按钮](/docs/components/base/button)和[加载指示器](/docs/components/base/spinner)，搭配 Web Speech API |
+| `transcription.tsx` | 每段配一个[按钮](/docs/components/base/button)，用于跳到对应位置 |
+| `web-preview.tsx` | `iframe`，使用[输入组](/docs/components/base/input-group)作为地址栏 |
+
+### 新项目 [#new-projects]
+
+使用 shadcn/ui 组件开始构建。要构建聊天机器人，可以先使用[聊天机器人模板](https://github.com/shadcn-ui/chatbot-template)。
+
+<Steps>
+
+<Step>添加组件</Step>
+
+```bash
+npx shadcn@latest add trace code-block
+```
+
+<Step>复制模式</Step>
+
+打开上方任意模式的页面，并将代码复制到你的项目中。每个页面都会列出所需的其他组件。
+
+也可以让你的编程智能体来完成：
+
+```txt title="Prompt" prompt
+Add the Reasoning pattern from https://ui.shadcn.com/docs/ai-elements/base/reasoning.md to my chat.
+```
+
+</Steps>
+
+<Callout>
+  **缺少某个元素？** [提交问题](https://github.com/shadcn-ui/ui/issues/new?template=feature_request.yml)，并告诉我们你的需求。
+</Callout>

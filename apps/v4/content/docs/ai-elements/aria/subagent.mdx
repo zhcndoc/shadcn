@@ -1,0 +1,159 @@
+---
+title: 子智能体
+description: 显示子智能体的一次运行，包括工具调用和结果。
+base: aria
+component: true
+---
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="subagent-demo"
+  previewClassName="h-auto"
+/>
+
+子智能体用一行显示智能体交给子智能体的工作。标题描述这次运行，例如“已运行研究智能体”。展开后可以查看子智能体调用的工具和获得的结果。
+
+子智能体由 `Trace` 构建，使用 `TraceCollapsible` 显示一次运行，并在内部嵌套一个 `Trace` 显示工具调用。
+
+## 安装 [#installation]
+
+子智能体由 [Trace](/docs/components/aria/trace)、[代码块](/docs/components/aria/code-block)和[徽章](/docs/components/aria/badge)组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add trace code-block badge
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add collapsible code-block badge
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="trace"
+  title="components/ui/trace.tsx"
+  styleName="aria-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceCollapsible>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceIcon>
+          <CircleCheckIcon />
+        </TraceIcon>
+        <TraceTitle>Ran the research agent</TraceTitle>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent className="flex flex-col gap-3">
+      <Trace>
+        <TraceLine>
+          <TraceIcon>
+            <CircleCheckIcon />
+          </TraceIcon>
+          <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
+        </TraceLine>
+      </Trace>
+      <p>The cache is keyed on the commit SHA.</p>
+    </TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
+## 运行中 [#running]
+
+子智能体运行期间，该行设为 `status="running"`，内容显示到目前为止发起的工具调用。子智能体完成后添加结果。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="subagent-running"
+  previewClassName="h-auto"
+/>
+
+## 详情 [#details]
+
+将交给子智能体的任务放在内容顶部，用 [Badge](/docs/components/aria/badge) 显示模型和工具。在标题后的 `TraceDescription` 中显示运行耗时。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="subagent-details"
+  previewClassName="h-auto"
+/>
+
+## AI SDK
+
+在 AI SDK 中，子智能体是一个工具，它的 `execute` 会随流式传输逐步产出子智能体的 `UIMessage`。将工具部分渲染为一行，将 `part.output.parts` 渲染为嵌套的 `Trace`。各个嵌套工具部分的映射参见[工具](/docs/ai-elements/aria/tool#states)。
+
+每次产出都是预备输出，该部分的状态是 `output-available`，并带有 `preliminary: true`。最终输出会替换它，因此显示“已运行”前请检查 `preliminary`。
+
+| 工具部分状态 | `TraceLine` 状态 | 标题 |
+| ------------------------------------------------------- | ---------------------------------- | --------------- |
+| `input-streaming`、`input-available` | 聊天流式传输时为 `"running"` | 正在运行…… |
+| 带有 `preliminary: true` 的 `output-available` | 聊天流式传输时为 `"running"` | 正在运行…… |
+| `output-available` | 无 | 已运行…… |
+| `output-error`，或聊天停止后仍处于运行状态 | `"error"` | 运行失败…… |
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 Agent，项目中就有一个 `components/ai-elements/agent.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用 Trace、代码块和徽章重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/agent.tsx from AI SDK Elements to the shadcn/ui Trace, Code Block and Badge components.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install the components: npx shadcn@latest add trace code-block badge
+2. Read https://ui.shadcn.com/docs/ai-elements/aria/subagent.md and build Subagent the same way.
+3. Rebuild each part:
+   - Import CodeBlock and CodeBlockContent from @/components/ui/code-block, not from ./code-block.
+   - Agent renders a Trace with a TraceCollapsible.
+   - AgentHeader renders a TraceCollapsibleTrigger with a TraceLine, a TraceIcon and a TraceTitle with the name, like "Ran the research agent". Show model in a Badge.
+   - AgentContent renders a TraceCollapsibleContent.
+   - AgentTools renders a Trace, and AgentTool a TraceLine for each tool call, instead of an Accordion.
+   - Keep AgentInstructions and AgentOutput, with AgentOutput on CodeBlock.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```
+
+## API 参考 [#api-reference]
+
+参见 [Trace](/docs/components/aria/trace#api-reference)。

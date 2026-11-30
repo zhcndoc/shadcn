@@ -1,0 +1,168 @@
+---
+title: 计划
+description: 显示智能体计划执行的步骤及进度。
+base: base
+component: true
+---
+
+<ComponentPreview
+  styleName="base-rhea"
+  name="plan-demo"
+  previewClassName="h-auto"
+/>
+
+计划是智能体事先确定的一组步骤，例如迁移步骤。每个步骤都处于已完成、运行中或待执行状态，标题显示已完成的数量。
+
+计划由 `Trace` 构建，使用 `TraceCollapsible` 显示计划内容。
+
+如果无法提前确定步骤，请改用[任务](/docs/ai-elements/base/task#task-or-plan)。
+
+## 安装 [#installation]
+
+计划由 [Trace](/docs/components/base/trace) 组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add trace
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add collapsible
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="trace"
+  title="components/ui/trace.tsx"
+  styleName="base-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceCollapsible defaultOpen>
+    <TraceCollapsibleTrigger>
+      <TraceLine status="running">
+        <TraceIcon>
+          <RouteIcon />
+        </TraceIcon>
+        <TraceTitle>Plan: migrate to Base UI</TraceTitle>
+        <TraceDescription>2 of 5 done</TraceDescription>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>
+      <Trace>
+        <TraceLine>
+          <TraceIcon>
+            <CircleCheckIcon />
+          </TraceIcon>
+          <TraceTitle>Replace the Radix imports</TraceTitle>
+        </TraceLine>
+        <TraceLine status="running">
+          <TraceIcon>
+            <CircleDotIcon />
+          </TraceIcon>
+          <TraceTitle>Rename asChild to render</TraceTitle>
+        </TraceLine>
+        <TraceLine status="pending">
+          <TraceIcon>
+            <CircleIcon />
+          </TraceIcon>
+          <TraceTitle>Run the type checker</TraceTitle>
+        </TraceLine>
+      </Trace>
+    </TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
+## 详情 [#details]
+
+在 `TraceCollapsibleContent` 中将描述放到各步骤的上方。
+
+<ComponentPreview
+  styleName="base-rhea"
+  name="plan-description"
+  previewClassName="h-auto"
+/>
+
+## AI SDK
+
+使用固定的 `id`，将计划作为数据部分流式传输。AI SDK 会替换具有相同 `id` 的数据部分，因此计划会在原位更新。
+
+```ts showLineNumbers title="app/api/chat/route.ts"
+const stream = createUIMessageStream({
+  execute: async ({ writer }) => {
+    writer.write({ type: "data-plan", id: "plan", data: { title, steps } })
+  },
+})
+```
+
+```tsx showLineNumbers
+const plan = message.parts.find((part) => part.type === "data-plan")
+```
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 Plan，项目中就有一个 `components/ai-elements/plan.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用 Trace 重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/plan.tsx from AI SDK Elements to the shadcn/ui Trace component.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install Trace: npx shadcn@latest add trace
+2. Read https://ui.shadcn.com/docs/ai-elements/base/plan.md and build Plan the same way.
+3. Rebuild each part:
+   - Plan renders a Trace with a TraceCollapsible, instead of a Card. Pass isStreaming down in a context.
+   - PlanHeader renders a TraceCollapsibleTrigger with a TraceLine. Set status="running" on the TraceLine while isStreaming is true, instead of the Shimmer.
+   - PlanTitle renders a TraceTitle, and PlanDescription a TraceDescription, like "2 of 4 done".
+   - PlanContent renders a TraceCollapsibleContent with a Trace for the steps.
+   - PlanTrigger renders only its children, since the whole line opens the plan.
+   - Buttons cannot sit inside a trigger. Render PlanAction next to the TraceCollapsibleTrigger, not inside it.
+   - Keep PlanFooter as a plain container.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```
+
+## API 参考 [#api-reference]
+
+参见 [Trace](/docs/components/base/trace#api-reference)。

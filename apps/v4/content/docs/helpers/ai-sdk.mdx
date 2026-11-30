@@ -300,6 +300,16 @@ writer.tool("getWeather", { input: { city: "San Francisco" } }).error()
 writer.tool("getWeather", { input: { city: "San Francisco" } }).denied()
 ```
 
+向 `output()` 传入 `{ preliminary: true }`，即可在最终输出前流式传输进度，效果与使用流式 `execute` 的工具相同。在最终的 `output()` 替换它之前，该部分会一直处于 `output-available` 状态，并带有 `preliminary: true`。可用它流式传输子智能体自己的执行步骤。
+
+```ts
+writer
+  .tool("researchAgent", { input: { task: "Find the image cache key." } })
+  .output({ steps: ["Searched for cacheKey"] }, { preliminary: true })
+  .sleep(900)
+  .output({ steps: ["Searched for cacheKey", "Read optimize-images.ts"] })
+```
+
 传入 `dynamic: true`，即可创建 AI SDK 的 `dynamic-tool` 部分，而不是类型化的
 `tool-<name>` 部分。
 
@@ -939,9 +949,7 @@ writer 可在 `assistant(({ writer }) => {})` 和回退回调中使用。
 | `needsApproval`    | `boolean`                 | 根据用户的决定暂停此轮操作。请参阅[人在回路中](#human-in-the-loop)。                    |
 | `approvalId`       | `string`                  | 使用特定的批准 ID。                                                                      |
 
-`tool()` 返回一个包含 `sleep(delayMs)`、`output(value)`、
-`error(errorText?)` 和 `denied()` 的句柄。当工具生命周期需要在其输入和结果之间
-插入事件时，请使用此句柄。在 `needsApproval` 调用中调用句柄的解析方法会抛出异常。
+`tool()` 返回一个包含 `sleep(delayMs)`、`output(value, { preliminary? })`、`error(errorText?)` 和 `denied()` 的句柄。`preliminary: true` 会在保持调用进行的同时流式传输输出。当工具需要在输入与结果之间插入事件时，请使用该句柄。不传消息调用 `tool.error()` 时，使用 `"Tool call failed."`。在 `needsApproval` 调用中使用句柄的解析方法会抛出异常。
 
 #### 数据输入
 

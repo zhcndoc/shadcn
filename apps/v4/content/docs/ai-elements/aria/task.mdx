@@ -1,0 +1,170 @@
+---
+title: 任务
+description: 实时显示智能体执行的步骤。
+base: aria
+component: true
+---
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="task-demo"
+  previewClassName="h-auto"
+/>
+
+任务是智能体正在完成的一项工作，例如查找项目文件或更新页面。搜索、读取或编辑等步骤会在智能体执行时显示在任务下方。
+
+任务由 `Trace` 构建，每项任务使用一个 `TraceCollapsible`。
+
+## 任务与计划 [#task-or-plan]
+
+两者都会在一条可折叠行下列出步骤。区别在于何时知道这些步骤。
+
+如果智能体在开始前就确定了步骤，请使用[计划](/docs/ai-elements/aria/plan)。如果智能体是在工作中根据上一步的结果确定下一步，请使用任务。
+
+| | 计划 | 任务 |
+| ------------- | -------------------------------------- | ----------------------------------------------- |
+| 步骤 | 一开始就显示所有步骤 | 智能体执行某一步骤时显示该步骤 |
+| 待执行步骤 | 有，等待执行 | 无 |
+| 标题 | 目标和进度，例如“已完成 2/4” | 先显示正在做什么，完成后显示做了什么 |
+| 每条回复 | 一个计划 | 一项或多项任务，每项完成后收起 |
+
+## 安装 [#installation]
+
+任务由 [Trace](/docs/components/aria/trace) 组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add trace
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add collapsible
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="trace"
+  title="components/ui/trace.tsx"
+  styleName="aria-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceCollapsible defaultExpanded>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceTitle>Found the project files</TraceTitle>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>
+      <Trace>
+        <TraceLine>
+          <TraceIcon>
+            <SearchIcon />
+          </TraceIcon>
+          <TraceTitle>Searched for app/page.tsx</TraceTitle>
+        </TraceLine>
+        <a href="/files/app/page.tsx">
+          <TraceLine>
+            <TraceIcon>
+              <FileTextIcon />
+            </TraceIcon>
+            <TraceTitle>Read app/page.tsx</TraceTitle>
+          </TraceLine>
+        </a>
+      </Trace>
+    </TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
+## 状态 [#status]
+
+根据各步骤设置任务状态。任务运行时，标题描述正在做什么。完成后，标题描述做了什么。
+
+| 步骤 | `status` | 标题 |
+| ----------------------- | ----------- | ---------------------------------- |
+| 有步骤仍在运行 | `"running"` | 正在更新页面元数据 |
+| 有步骤失败 | `"error"` | 更新页面元数据失败 |
+| 所有步骤均已完成 | 无 | 已更新页面元数据 |
+
+将多个任务放入同一个 `Trace`。保持运行中的任务展开，并在各任务完成时收起。
+
+## AI SDK
+
+将每项任务作为一个数据部分流式传输，并为其设置独立的 `id`。AI SDK 会替换具有相同 `id` 的数据部分，因此再次写入带有新步骤的任务时，它会在原位更新。
+
+```ts showLineNumbers title="app/api/chat/route.ts"
+const stream = createUIMessageStream({
+  execute: async ({ writer }) => {
+    writer.write({ type: "data-task", id: "update", data: { title, steps } })
+  },
+})
+```
+
+```tsx showLineNumbers
+const tasks = message.parts.filter((part) => part.type === "data-task")
+```
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 Task，项目中就有一个 `components/ai-elements/task.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用 Trace 重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/task.tsx from AI SDK Elements to the shadcn/ui Trace component.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install Trace: npx shadcn@latest add trace
+2. Read https://ui.shadcn.com/docs/ai-elements/aria/task.md and build Task the same way.
+3. Rebuild each part:
+   - Task renders a Trace with a TraceCollapsible.
+   - TaskTrigger renders a TraceCollapsibleTrigger with a TraceLine and a TraceTitle with title.
+   - TaskContent renders a TraceCollapsibleContent with a Trace for the steps.
+   - TaskItem renders a TraceLine with a TraceTitle.
+   - Keep TaskItemFile as it is.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```
+
+## API 参考 [#api-reference]
+
+参见 [Trace](/docs/components/aria/trace#api-reference)。

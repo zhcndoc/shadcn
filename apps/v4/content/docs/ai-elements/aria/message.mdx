@@ -1,0 +1,163 @@
+---
+title: 消息
+description: 一轮对话。用户的消息，以及智能体的回复和操作。
+base: aria
+component: true
+---
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="message-pattern"
+  previewClassName="h-auto"
+/>
+
+一轮对话使用一个消息模式。用户的文本是一个[气泡](/docs/components/aria/bubble)，放在设有 `align="end"` 的[消息](/docs/components/aria/message)中。智能体的回复是消息中的 Markdown 文本，操作放在回复下方。多轮消息组成[聊天](/docs/ai-elements/aria/chat)。
+
+## 安装 [#installation]
+
+消息模式由[消息](/docs/components/aria/message)、[气泡](/docs/components/aria/bubble)和[工具提示](/docs/components/aria/tooltip)组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add message bubble tooltip
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add message bubble tooltip
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="message"
+  title="components/ui/message.tsx"
+  styleName="aria-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+import { CopyIcon } from "lucide-react"
+
+import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import { Button } from "@/components/ui/button"
+import { Message, MessageContent, MessageFooter } from "@/components/ui/message"
+```
+
+```tsx showLineNumbers
+<Message align="end">
+  <MessageContent>
+    <Bubble align="end" variant="muted">
+      <BubbleContent>How do I add a settings dialog?</BubbleContent>
+    </Bubble>
+  </MessageContent>
+</Message>
+<Message>
+  <MessageContent className="gap-2">
+    <p>Install Dialog, then open it from the gear button.</p>
+    <MessageFooter>
+      <Button variant="ghost" size="icon-sm" aria-label="Copy">
+        <CopyIcon />
+      </Button>
+    </MessageFooter>
+  </MessageContent>
+</Message>
+```
+
+参见[消息](/docs/components/aria/message)。
+
+## 操作 [#actions]
+
+把操作放在 `MessageFooter` 中。它会沿用消息的对齐方式，因此用户消息的操作位于右侧。使用幽灵样式的图标按钮，为每个按钮添加工具提示。
+
+- **复制**将回复写入剪贴板，按钮显示两秒的对勾。
+- **赞**和**踩**是切换按钮。设置 `aria-pressed`，以便屏幕阅读器读出状态。
+- **重试**会重新运行这一轮对话。
+- 用户消息上的**编辑**会将原文填回输入框。
+
+## Markdown
+
+回复以 Markdown 流式传输。使用 [Streamdown](https://streamdown.ai) 渲染，并将围栏代码块交给[代码块](/docs/components/aria/code-block#markdown)组件，以便为回复中的代码显示行号和复制按钮。
+
+## AI SDK
+
+根据消息角色选择渲染方式。用户消息用气泡，智能体消息显示回复。向 `regenerate` 传入消息 ID 可重新生成回复。
+
+```tsx showLineNumbers
+const { messages, regenerate } = useChat()
+
+if (message.role === "user") {
+  return (
+    <Message align="end">
+      <MessageContent>
+        <Bubble align="end" variant="muted">
+          <BubbleContent>{text}</BubbleContent>
+        </Bubble>
+      </MessageContent>
+    </Message>
+  )
+}
+
+return (
+  <Message>
+    <MessageContent className="gap-2">
+      <Markdown>{text}</Markdown>
+      <MessageFooter>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Retry"
+          onPress={() => regenerate({ messageId: message.id })}
+        >
+          <RefreshCcwIcon />
+        </Button>
+      </MessageFooter>
+    </MessageContent>
+  </Message>
+)
+```
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 Message，项目中就有一个 `components/ai-elements/message.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用消息、气泡和工具提示重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/message.tsx from AI SDK Elements to the shadcn/ui Message, Bubble and Tooltip components.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install the components: npx shadcn@latest add message bubble tooltip
+2. Read https://ui.shadcn.com/docs/ai-elements/aria/message.md and build Message the same way.
+3. Rebuild each part:
+   - This file exports Message and MessageContent too, so import the shadcn/ui parts under other names, like MessageRoot and MessageBody.
+   - Message renders the shadcn/ui Message, with align="end" when from is "user". Pass from down in a context.
+   - MessageContent renders the shadcn/ui MessageContent. For the person's messages, wrap the children in a Bubble with align="end" and variant="muted".
+   - MessageActions renders a MessageFooter.
+   - MessageAction renders a Button with variant="ghost" and size="icon-sm" in a Tooltip, with its label as the aria-label.
+   - Keep MessageResponse on Streamdown, and keep the branch parts and MessageToolbar as they are.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```

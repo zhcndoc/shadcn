@@ -1,0 +1,95 @@
+---
+title: 2026 年 10 月 - Trace、代码块和 AI Elements
+description: 两个新组件分别展示智能体执行的步骤和编写的代码，AI Elements 则提供基于 shadcn/ui 组件的智能体界面模式。
+date: 2026-10-14
+---
+
+今天我们发布两个新组件 [**Trace**](/docs/components/base/trace) 和[**代码块**](/docs/components/base/code-block)，以及 [**AI Elements**](/docs/ai-elements)。AI Elements 是一组由 shadcn/ui 组件构建的智能体界面模式。
+
+Trace 和代码块支持 Base UI、React Aria 和 Radix 的全部八种样式。
+
+## Trace
+
+`Trace` 用一个列表展示智能体执行的步骤，每个步骤各占一行。我们研究了智能体界面中的数百个组件，将它们的共同结构提炼为可复用的组件组合。
+
+<ComponentPreview
+  styleName="base-rhea"
+  name="trace-demo"
+  previewClassName="h-auto"
+/>
+
+推理、工具调用、来源、计划和子智能体运行都有相同的结构，记录智能体做了什么以及结果如何。在 Trace 中，每条记录占一行，包含图标、标题和可选的描述与状态。每一行可以展开查看详情、链接到页面或打开对话框或侧边面板，使每个步骤在界面中具有一致的外观和交互。
+
+- 支持 `running`、`error` 和 `pending` 状态，步骤运行时带有闪烁效果。
+- 每行都可以展开、跳转，或打开对话框、侧边面板、抽屉或弹出框。
+- 支持嵌套行，摘要可以展开为各个步骤，步骤也可以展开显示输出。
+- 支持 AI SDK 的推理、工具和来源部分。
+- 每行外部的触发器支持键盘操作和屏幕阅读器。
+
+```bash
+npx shadcn@latest add trace
+```
+
+## 代码块 [#code-block]
+
+`CodeBlock` 用于显示代码、终端输出、日志和差异。它支持带标题和操作的头部、行号、自动换行、差异和高亮行，也可在 Trace 中用小尺寸展示工具输出。
+
+<ComponentPreview
+  styleName="base-rhea"
+  name="code-block-demo"
+  previewClassName="h-auto"
+/>
+
+```bash
+npx shadcn@latest add code-block
+```
+
+## 构建智能体界面 [#building-agentic-interfaces]
+
+Trace 和代码块补充了我们 6 月发布的[聊天界面组件](/docs/changelog/2026-06-chat-components)。它们共同覆盖智能体界面的各个部分：
+
+- [消息滚动器](/docs/components/base/message-scroller)承载对话线程。它锚定每轮对话，在回复流式传输时跟随滚动，加载历史记录时视图也不会跳动。
+- [消息](/docs/components/base/message)显示一轮对话，包括头像、头部和用于放置操作的底部。
+- [气泡](/docs/components/base/bubble)承载用户发送的内容。
+- [Trace](/docs/components/base/trace)显示智能体在一轮对话中执行的步骤。
+- [代码块](/docs/components/base/code-block)显示这些步骤生成的代码、命令和输出。
+- [标记](/docs/components/base/marker)在对话轮次间添加备注和分隔线。
+- [附件](/docs/components/base/attachment)显示随消息发送的文件。
+- [问卷](/docs/components/base/questionnaire)让用户补充信息，智能体收到回答后再继续。
+
+## AI Elements
+
+[AI Elements](/docs/ai-elements)是一组由这些组件构建的智能体界面模式。无需安装软件包。可以将每种模式的组件组合复制到项目中，代码由你自己维护。
+
+<ComponentPreview
+  styleName="base-rhea"
+  name="chat-demo"
+  className="rounded-[34px] sm:rounded-4xl"
+  previewClassName="h-auto theme-blue p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:pt-16 sm:pb-8"
+/>
+
+共有 21 种模式，包括[聊天](/docs/ai-elements/base/chat)、[提示词输入框](/docs/ai-elements/base/prompt-input)、[推理](/docs/ai-elements/base/reasoning)、[工具](/docs/ai-elements/base/tool)、[计划](/docs/ai-elements/base/plan)和[子智能体](/docs/ai-elements/base/subagent)。每个页面都展示了如何根据 AI SDK 的消息部分渲染相应模式。
+
+每个页面都提供 Markdown 版本，你可以将它交给编程智能体：
+
+```txt title="Prompt" prompt
+Add the Reasoning pattern from https://ui.shadcn.com/docs/ai-elements/base/reasoning.md to my chat.
+```
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+AI Elements 将取代 [AI SDK Elements](https://elements.ai-sdk.dev)，后者将弃用。
+
+你无需立即迁移。安装 AI SDK Elements 的组件时，代码已经复制到项目中，因此组件可以继续使用。
+
+准备好后，可以使用各模式页面上的迁移提示词。将它粘贴到你的编程智能体中，让它使用 Trace、代码块和其他 shadcn/ui 组件重新实现 `components/ai-elements` 中的封装。每个导出的名称和属性都保留，调用代码无需修改。
+
+参见[从 AI SDK Elements 迁移](/docs/ai-elements#migrating-from-ai-sdk-elements)，了解每个文件的替代方案以及我们尚未重新实现的元素。如果你仍需要其中一个元素，可以[提交问题](https://github.com/shadcn-ui/ui/issues/new?template=feature_request.yml)，我们会协助你构建。
+
+<div className="flex flex-wrap gap-2">
+  <Button asChild size="sm">
+    <Link href="/docs/ai-elements" className="mt-6 no-underline!">
+      阅读文档
+    </Link>
+  </Button>
+</div>

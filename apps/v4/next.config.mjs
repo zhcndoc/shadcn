@@ -42,6 +42,9 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   experimental: {
+    turbopackSharedRuntime: false,
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
     // Rewrite barrel imports to deep imports so a single icon doesn't pull the
     // whole package into the module graph. Next already optimizes lucide-react,
     // @tabler/icons-react, date-fns and lodash-es by default; these are the
@@ -54,7 +57,12 @@ const nextConfig = {
     ],
   },
   outputFileTracingIncludes: {
-    "/*": ["./registry/**/*", "./styles/**/*"],
+    "/*": [
+      "./registry/**/*",
+      "./styles/**/*",
+      "./examples/**/*",
+      "./app/**/examples/**/*",
+    ],
   },
   images: {
     remotePatterns: [

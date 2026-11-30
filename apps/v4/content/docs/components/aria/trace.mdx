@@ -1,0 +1,456 @@
+---
+title: Trace
+description: 构建推理、工具调用、来源等模式的基础组件。
+base: aria
+component: true
+---
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-demo"
+  previewClassName="h-auto"
+/>
+
+`Trace` 是一个记录列表。每条记录各占一行，包含图标、标题和可选的描述与状态。每行可以展开查看详情、链接到页面，或打开对话框或侧边面板。
+
+各行的结构相同，因此用 `Trace` 构建的推理、工具调用、来源和计划具有一致的外观和交互。
+
+用 `Trace` 显示智能体执行的步骤，例如调用工具、运行子智能体或编辑文件。用[消息](/docs/components/aria/message)显示回复，用[标记](/docs/components/aria/marker)在对话轮次间添加备注和分隔线。
+
+## 用 Trace 构建 [#built-with-trace]
+
+下方的每种模式都由 `Trace` 的各部分组合而成。示例与代码参见 [AI Elements](/docs/ai-elements)。
+
+| 模式 | 显示内容 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| [思维链](/docs/ai-elements/aria/chain-of-thought) | 一条摘要，展开后可以查看背后的步骤。 |
+| [计划](/docs/ai-elements/aria/plan) | 智能体计划执行的步骤及进度。 |
+| [队列](/docs/ai-elements/aria/queue) | 智能体的待办清单，分为待完成和已完成两部分。 |
+| [推理](/docs/ai-elements/aria/reasoning) | 实时显示智能体的推理过程。 |
+| [来源](/docs/ai-elements/aria/sources) | 智能体在回复中引用的链接。 |
+| [堆栈跟踪](/docs/ai-elements/aria/stack-trace) | 失败的工具调用及其堆栈帧。 |
+| [子智能体](/docs/ai-elements/aria/subagent) | 子智能体的一次运行，包括工具调用和结果。 |
+| [任务](/docs/ai-elements/aria/task) | 实时显示智能体正在执行的步骤。 |
+| [终端](/docs/ai-elements/aria/terminal) | 智能体运行的命令及其流式输出。 |
+| [测试结果](/docs/ai-elements/aria/test-results) | 智能体运行的测试，包括测试套件和失败项。 |
+| [工具](/docs/ai-elements/aria/tool) | 智能体发起的一次工具调用，从输入到输出。 |
+
+## 安装 [#installation]
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add trace
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add collapsible
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="trace"
+  title="components/ui/trace.tsx"
+  styleName="aria-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+用 `TraceLine` 显示单个步骤：
+
+```tsx showLineNumbers
+import { Trace, TraceIcon, TraceLine, TraceTitle } from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceLine>
+    <TraceIcon>
+      <SearchIcon />
+    </TraceIcon>
+    <TraceTitle>Searched for minimumReleaseAge</TraceTitle>
+  </TraceLine>
+</Trace>
+```
+
+用 `TraceCollapsible` 包裹该行，展开时显示更多详情：
+
+```tsx showLineNumbers
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceCollapsible>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceIcon>
+          <TerminalIcon />
+        </TraceIcon>
+        <TraceTitle>Ran node --version</TraceTitle>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>v24.18.0</TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
+## 组合 [#composition]
+
+使用以下组件组合构建一条 Trace 记录：
+
+```text
+Trace
+└── TraceLine
+    ├── TraceIcon
+    ├── TraceTitle
+    ├── TraceDescription
+    └── TraceIcon
+```
+
+用 `TraceCollapsible` 包裹该行，展开时显示更多详情：
+
+```text
+Trace
+└── TraceCollapsible
+    ├── TraceCollapsibleTrigger
+    │   └── TraceLine
+    └── TraceCollapsibleContent
+```
+
+每一行都由 `TraceLine` 渲染。要让这一行响应交互，用相应的触发器包裹它。
+
+## 特性 [#features]
+
+- 推理、工具调用、来源、计划和任务各占一行
+- 每行都可以展开、跳转，或打开对话框、侧边面板、抽屉或弹出框
+- 支持 `running`、`error` 和 `pending` 状态，运行期间带有闪烁效果
+- 支持嵌套行，摘要可以展开为各个步骤，步骤也可以展开显示输出
+- 支持 AI SDK 的推理、工具和来源部分
+- 每行外部的触发器支持键盘操作和屏幕阅读器
+- 各部分都可通过 `className` 属性自定义样式
+
+## Trace 行 [#trace-line]
+
+对于没有详情的步骤，单独使用 `TraceLine` 即可。它会作为纯文本呈现。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-static"
+  previewClassName="h-auto"
+/>
+
+## 状态 [#status]
+
+当步骤正在运行、已失败或尚未开始时，在 `TraceLine` 上设置 `status`。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-status"
+  previewClassName="h-auto"
+/>
+
+| 状态 | 用途 |
+| ----------- | ----------------------------------------------------------------------------- |
+| 无 | 已完成的工作，例如“已运行 pnpm install”。 |
+| `"error"` | 失败的工作。在标题中说明，例如“运行 pnpm lint 失败”。 |
+| `"running"` | 正在进行的工作。标题描述正在执行的操作，例如“正在运行 pnpm build”。 |
+| `"pending"` | 尚未开始的工作，例如计划中“运行 pnpm test”这一步。 |
+
+## 描述 [#description]
+
+将差异统计、耗时或数量等辅助信息放在 `TraceTitle` 后面的 `TraceDescription` 中。描述不会被截断。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-description"
+  previewClassName="h-auto"
+/>
+
+## 可折叠行 [#collapsible]
+
+用 `TraceCollapsible` 包裹该行，展开时显示更多详情。将 `TraceLine` 放入 `TraceCollapsibleTrigger`，将详情放入 `TraceCollapsibleContent`。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-collapsible"
+  previewClassName="h-auto"
+/>
+
+## 展开状态 [#open-state]
+
+默认收起各行。在 `TraceCollapsible` 上设置 `defaultExpanded` 可默认展开，也可以用 `isExpanded` 和 `onExpandedChange` 控制展开状态。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-open"
+  previewClassName="h-auto"
+/>
+
+传入 `open ?? running` 可在流式传输时展开，并优先采用读者点击后选择的状态。
+
+```tsx showLineNumbers
+const [open, setOpen] = React.useState<boolean>()
+
+<TraceCollapsible
+  isExpanded={open ?? running}
+  onExpandedChange={setOpen}
+>
+  <TraceCollapsibleTrigger>
+    <TraceLine status={running ? "running" : undefined}>…</TraceLine>
+  </TraceCollapsibleTrigger>
+  <TraceCollapsibleContent>{text}</TraceCollapsibleContent>
+</TraceCollapsible>
+```
+
+## 链接 [#link]
+
+用链接元素包裹 `TraceLine`。如果在新标签页中打开，请添加指向右上方的箭头图标，并使用 sr-only 文本“（在新标签页中打开）”。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-link"
+  previewClassName="h-auto"
+/>
+
+```tsx showLineNumbers
+<a href="https://docs.astro.build" target="_blank" rel="noreferrer">
+  <TraceLine>
+    <TraceTitle>
+      Install Astro
+      <span className="sr-only"> (opens in a new tab)</span>
+    </TraceTitle>
+    <TraceIcon>
+      <ArrowUpRightIcon />
+    </TraceIcon>
+  </TraceLine>
+</a>
+```
+
+## 对话框 [#dialog]
+
+用对话框的触发器包裹 `TraceLine`。对话框管理展开状态、Escape 键和焦点恢复。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-dialog"
+  previewClassName="h-auto"
+/>
+
+```tsx showLineNumbers
+<DialogTrigger>
+  <Button>
+    <TraceLine>
+      <TraceTitle>Searched the web for cache keys</TraceTitle>
+      <TraceIcon>
+        <ChevronRightIcon />
+      </TraceIcon>
+    </TraceLine>
+  </Button>
+  <Dialog>…</Dialog>
+</DialogTrigger>
+```
+
+**注意：** `Button` 是 React Aria 的 `Button`。`DialogTrigger` 需要一个可按压的子节点，普通的 `button` 或 `TraceLine` 无法满足要求。React Aria 的 `Button` 是客户端组件，因此文件需要声明 `"use client"`。
+
+## 侧边面板 [#sheet]
+
+结构与对话框相同。Popover 也采用这一结构。Drawer 是 Base UI 的抽屉，因此它的触发器直接包裹该行：`<Drawer><DrawerTrigger><TraceLine>…</TraceLine></DrawerTrigger><DrawerContent>…</DrawerContent></Drawer>`。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-sheet"
+  previewClassName="h-auto"
+/>
+
+## 分组 [#group]
+
+将相邻的行放进一个 `Trace`。它也会给包裹 `TraceLine` 的触发器或链接应用样式。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-group"
+  previewClassName="h-auto"
+/>
+
+## 来源 [#sources]
+
+一条可折叠行，展开后会显示一个由多条链接组成的 `Trace`。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-sources"
+  previewClassName="h-auto"
+/>
+
+更多示例参见[来源](/docs/ai-elements/aria/sources)。
+
+## 思维链 [#chain-of-thought]
+
+思维链是一条可折叠行，内部各行对应不同的步骤。根据子行设置父行的状态和标题。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-steps"
+  previewClassName="h-auto"
+/>
+
+更多示例参见[思维链](/docs/ai-elements/aria/chain-of-thought)和[任务](/docs/ai-elements/aria/task)。
+
+## 提交 [#commit]
+
+一次提交显示为一条可折叠行，每个改动的文件各占一行。在标题中说明是新增、编辑还是删除，并在描述中写出变更行数。每个文件的差异可在[侧边面板](#sheet)中打开。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-commit"
+  previewClassName="h-auto"
+/>
+
+## 完整对话轮次 [#whole-turn]
+
+共有三个层级，分别是对话轮次、摘要和各行。步骤之间的文本放在两个 `Trace` 列表之间。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-turn"
+  previewClassName="h-auto"
+/>
+
+## 推理 [#reasoning]
+
+渲染 AI SDK 的 `reasoning` 部分。在第一段文本到达前，该行使用 `TraceLine`。参见[展开状态](#open-state)。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-thinking"
+  previewClassName="h-auto"
+/>
+
+更多示例参见[推理](/docs/ai-elements/aria/reasoning)。
+
+## 工具 [#tool]
+
+渲染 AI SDK 的工具部分。映射方式参见[工具](/docs/ai-elements/aria/tool#states)。
+
+<ComponentPreview
+  styleName="aria-rhea"
+  name="trace-tool-calls"
+  previewClassName="h-auto"
+/>
+
+更多示例参见[工具](/docs/ai-elements/aria/tool)。
+
+## 无障碍 [#accessibility]
+
+`Trace` 本身不添加无障碍角色。每一行的语义取决于包裹它的元素。
+
+- 单独的 `TraceLine` 是一个 `span`。屏幕阅读器将其读作文本，Tab 导航会跳过它。
+- 用 `TraceCollapsibleTrigger` 包裹时，它会成为带有 `aria-expanded` 的按钮。用链接、对话框触发器或侧边面板触发器包裹时，它会采用相应元素的键盘和焦点行为。
+- 辅助技术会忽略 `TraceIcon`，因此 `TraceTitle` 是无障碍名称。请用一句话说明发生了什么，例如“已编辑 trace.tsx”，而不只写“trace.tsx”。
+- 链接在新标签页中打开时，用 `sr-only` 将“（在新标签页中打开）”添加到标题中。
+- 状态通过颜色和动画呈现，也应写进标题。运行时写“正在运行 pnpm build”，出错时写“运行 pnpm build 失败”。
+- 如果读者偏好减少动态效果，运行中标题的闪烁效果会停止。标题仍会说明正在发生什么。
+- 在[消息滚动器](/docs/components/aria/message-scroller)中，每条新加入的记录都会被播报一次。
+- `TraceCollapsibleContent` 会弱化文本颜色。如果其中有背景颜色弱化的内容块，请为其添加 `text-foreground` 以保持对比度。`CodeBlock` 自行设置文本颜色。
+
+## API 参考 [#api-reference]
+
+### Trace
+
+一个记录列表，也会给包裹 `TraceLine` 的触发器或链接应用样式。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ----------- | -------- | ------- | ---------------------------------------- |
+| `className` | `string` | - | 应用于列表的额外类名。 |
+
+### TraceLine
+
+一条包含图标和标题的记录。它是一个 span 元素，Tab 导航会跳过它。需要交互时，用触发器或链接包裹它。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ----------- | ----------------------------------- | ------- | ---------------------------------------- |
+| `status` | `"running" \| "error" \| "pending"` | - | 该行所呈现的工作状态。 |
+| `className` | `string` | - | 应用于该行的额外类名。 |
+
+### TraceIcon
+
+装饰性图标插槽，辅助技术会忽略它。在标题前用于表示操作，在标题后用作指示图标。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ----------- | -------- | ------- | --------------------------------------------- |
+| `className` | `string` | - | 应用于图标插槽的额外类名。 |
+
+### TraceTitle
+
+在一行中显示一句话。过长时会被截断，运行时会带有闪烁效果。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ----------- | -------- | ------- | ----------------------------------------- |
+| `className` | `string` | - | 应用于标题的额外类名。 |
+
+### TraceDescription
+
+标题后的辅助文本，例如计数或耗时。它不会被截断。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ----------- | -------- | ------- | ----------------------------------------------- |
+| `className` | `string` | - | 应用于描述的额外类名。 |
+
+### TraceCollapsible
+
+一条可展开的记录，接受 [`Collapsible`](/docs/components/aria/collapsible) 的属性。`className` 只接受字符串。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ------------------ | ------------------------------- | ------- | ----------------------------------------------------------- |
+| `isExpanded` | `boolean` | - | 受控的展开状态。与 `onExpandedChange` 一起传入。 |
+| `defaultExpanded` | `boolean` | `false` | 该行是否默认展开。 |
+| `onExpandedChange` | `(isExpanded: boolean) => void` | - | 展开状态变化时调用。 |
+| `className` | `string` | - | 应用于该行的额外类名。 |
+
+### TraceCollapsibleTrigger
+
+用于展开和收起该行的按钮。将 `TraceLine` 放在内部。它会在该行末尾添加一个箭头。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ----------- | -------- | ------- | ------------------------------------------- |
+| `className` | `string` | - | 应用于触发器的额外类名。 |
+
+### TraceCollapsibleContent
+
+可展开行的详情。
+
+| 属性 | 类型 | 默认值 | 描述 |
+| ----------- | -------- | ------- | ------------------------------------------- |
+| `className` | `string` | - | 应用于内容的额外类名。 |

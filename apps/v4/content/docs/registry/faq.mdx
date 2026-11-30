@@ -101,8 +101,9 @@ npx shadcn@latest add acme/ui/button#v1.2.0
 
 ### GitHub 注册中心地址可以使用私有仓库吗？
 
-目前还不可以。GitHub 注册中心地址支持公开的 `github.com`
-仓库。对于私有注册中心，请使用带有身份验证 URL 的命名空间。
+可以。可以使用 GitHub 凭据访问 `github.com` 上的私有仓库。CLI 在本地使用 GitHub CLI（`gh auth login`），在 CI 中使用 `GH_TOKEN` 或 `GITHUB_TOKEN`。参见[私有仓库](/docs/registry/github#private-repositories)。
+
+目前不支持 GitHub Enterprise 主机。对于需要验证请求的自定义注册中心服务器，请使用带有[身份验证](/docs/registry/authentication)的[命名空间](/docs/registry/namespace)。
 
 ### 如何添加或覆盖 Tailwind 主题变量？
 

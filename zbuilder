@@ -14,7 +14,7 @@ COPY . .
 
 RUN pnpm install --frozen-lockfile
 
-RUN pnpm run v4:build
+RUN NODE_OPTIONS=--max-old-space-size=5632 pnpm run v4:build --webpack
 
 FROM node:24-bookworm-slim
 

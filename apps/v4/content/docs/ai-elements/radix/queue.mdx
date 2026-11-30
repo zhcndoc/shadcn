@@ -1,0 +1,196 @@
+---
+title: 队列
+description: 显示智能体的待办清单，分为待完成和已完成两部分。
+base: radix
+component: true
+---
+
+<ComponentPreview
+  styleName="radix-rhea"
+  name="queue-demo"
+  previewClassName="h-auto"
+/>
+
+队列是智能体的待办清单。待办事项分为“待完成”和“已完成”两组，图标显示各项状态。智能体会在工作时更新清单，事项完成后会移至已完成组。
+
+队列由 `Trace` 构建，每个分组使用一个 `TraceCollapsible`。
+
+## 安装 [#installation]
+
+队列由 [Trace](/docs/components/radix/trace) 组件构成。
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">命令</TabsTrigger>
+  <TabsTrigger value="manual">手动</TabsTrigger>
+</TabsList>
+<TabsContent value="cli">
+
+```bash
+npx shadcn@latest add trace
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps className="mb-0 pt-2">
+
+<Step>安装所需的 shadcn/ui 依赖：</Step>
+
+```bash
+npx shadcn@latest add collapsible
+```
+
+<Step>复制并粘贴以下代码到你的项目中。</Step>
+
+<ComponentSource
+  name="trace"
+  title="components/ui/trace.tsx"
+  styleName="radix-rhea"
+/>
+
+<Step>更新导入路径以匹配你的项目设置。</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## 用法 [#usage]
+
+```tsx showLineNumbers
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace"
+```
+
+```tsx showLineNumbers
+<Trace>
+  <TraceCollapsible defaultOpen>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceIcon>
+          <ListTodoIcon />
+        </TraceIcon>
+        <TraceTitle>2 to do</TraceTitle>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>
+      <Trace>
+        <TraceLine>
+          <TraceIcon>
+            <CircleIcon />
+          </TraceIcon>
+          <TraceTitle>Update the registry snapshots</TraceTitle>
+        </TraceLine>
+        <TraceLine>
+          <TraceIcon>
+            <CircleIcon />
+          </TraceIcon>
+          <TraceTitle>Add tests for the combobox</TraceTitle>
+        </TraceLine>
+      </Trace>
+    </TraceCollapsibleContent>
+  </TraceCollapsible>
+  <TraceCollapsible>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceIcon>
+          <ListChecksIcon />
+        </TraceIcon>
+        <TraceTitle>1 completed</TraceTitle>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>
+      <Trace>
+        <TraceLine>
+          <TraceIcon>
+            <CircleCheckIcon />
+          </TraceIcon>
+          <TraceTitle>Add a changeset</TraceTitle>
+        </TraceLine>
+      </Trace>
+    </TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
+## 描述 [#descriptions]
+
+带有描述的待办项使用 `TraceCollapsible`，展开即可查看描述。没有描述的待办项使用 `TraceLine`。
+
+<ComponentPreview
+  styleName="radix-rhea"
+  name="queue-descriptions"
+  previewClassName="h-auto"
+/>
+
+```tsx showLineNumbers
+<TraceCollapsible>
+  <TraceCollapsibleTrigger>
+    <TraceLine>
+      <TraceIcon>
+        <CircleIcon />
+      </TraceIcon>
+      <TraceTitle>Fix the focus ring on the select trigger</TraceTitle>
+    </TraceLine>
+  </TraceCollapsibleTrigger>
+  <TraceCollapsibleContent>
+    It is clipped by overflow-hidden on the field.
+  </TraceCollapsibleContent>
+</TraceCollapsible>
+```
+
+## AI SDK
+
+智能体通过工具写入待办事项，本例使用 `writeTodos`。每次调用都会发送整份清单，因此应渲染最近一次输入已传输完成的调用。
+
+```tsx showLineNumbers
+const todos = message.parts
+  .filter((part) => part.type === "tool-writeTodos")
+  .filter((part) => part.state !== "input-streaming")
+  .at(-1)?.input?.todos
+```
+
+将每个待办状态映射到分组、图标和 `TraceLine` 状态。仅在聊天流式传输期间，将进行中的事项设为 `"running"`，这样智能体停止时该项标题也会停止闪烁。
+
+| 待办状态 | 分组 | 图标 | `TraceLine` 状态 |
+| ------------- | --------- | ----------------- | ---------------------------------- |
+| `pending` | 待完成 | `CircleIcon` | 无 |
+| `in_progress` | 待完成 | `CircleDotIcon` | 聊天流式传输时为 `"running"` |
+| `completed` | 已完成 | `CircleCheckIcon` | 无 |
+
+## 从 AI SDK Elements 迁移 [#migrating-from-ai-sdk-elements]
+
+如果你从 [AI SDK Elements](https://elements.ai-sdk.dev) 添加了 Queue，项目中就有一个 `components/ai-elements/queue.tsx` 封装。将这段提示词粘贴到你的编程智能体中，让它使用 Trace 重新实现该封装。每个导出的名称和属性都保留，使用它的代码可以继续运行。
+
+```txt title="Prompt" prompt
+Migrate components/ai-elements/queue.tsx from AI SDK Elements to the shadcn/ui Trace component.
+
+Keep every export, with the same name and props, so the code that imports it keeps working. Only change how each part renders.
+
+1. Install Trace: npx shadcn@latest add trace
+2. Read https://ui.shadcn.com/docs/ai-elements/radix/queue.md and build Queue the same way.
+3. Rebuild each part:
+   - Queue renders a Trace.
+   - QueueSection, QueueSectionTrigger and QueueSectionContent render TraceCollapsible, TraceCollapsibleTrigger and TraceCollapsibleContent.
+   - QueueSectionLabel renders a TraceLine with a TraceIcon and a TraceTitle, like "2 to do".
+   - QueueList renders a Trace. Drop the ScrollArea.
+   - QueueItem renders a TraceLine. QueueItemIndicator renders a TraceIcon, QueueItemContent a TraceTitle, and QueueItemDescription a TraceDescription.
+   - Keep QueueItemActions, QueueItemAction and the attachment parts as they are.
+4. Remove the imports the file no longer uses.
+5. Run the type checker and fix any errors.
+```
+
+## API 参考 [#api-reference]
+
+参见 [Trace](/docs/components/radix/trace#api-reference)。
