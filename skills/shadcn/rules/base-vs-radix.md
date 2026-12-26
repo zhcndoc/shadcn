@@ -1,6 +1,6 @@
 # Base vs Radix
 
-API differences between `base` and `radix`. Check the `base` field from `npx shadcn@latest info`.
+介绍 `base` 与 `radix` 的 API 差异。从 `npx shadcn@latest info` 检查 `base` 字段。使用 `ui-sdk` 时，请阅读 [ui-sdk.md](./ui-sdk.md)。它遵循此处的 base 示例，但 `nativeButton`、Select 的占位符及 Slider 有所不同。
 
 ## Contents
 

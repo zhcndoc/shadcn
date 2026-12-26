@@ -26,7 +26,7 @@
 | DESIGN.md | 必填                                | 路径、URL 或粘贴的内容。将其复制到新应用根目录并命名为 `DESIGN.md`。                                      |
 | Template  | `vite`                              | 用户提到 Next.js、App Router 或 SSR 时使用 `next`。                                                  |
 | 应用名称  | 从 DESIGN.md 中的品牌名推导          | 使用 kebab-case。                                                                                     |
-| Base      | `base`                              | 没有 preset code 时传入 `--base`。只有用户明确要求时才使用 `radix`。初始化后通过 `info --json` 判断使用 `render` 还是 `asChild`。 |
+| 基座 | `base` | 未提供预设代码时传入 `--base`。只有用户明确要求时，才使用 `radix` 或 `ui-sdk`。用 `info --json` 的结果判断该使用 `render` 还是 `asChild`。 |
 
 如果无法读取 DESIGN.md 路径（某些主机上的 macOS 隐私设置会阻止访问 `~/Downloads` 和 `~/Desktop`），请让用户将其复制到工作目录。不要猜测其内容。
 
@@ -44,6 +44,12 @@ npx shadcn@latest init --preset <code> --template vite --name <app> --no-monorep
 
 ```bash
 npx shadcn@latest init --base base --preset <style> --template vite --name <app> --no-monorepo -y
+```
+
+用户要求 UI SDK 时，无论有无预设代码，都请传入 `--base ui-sdk`。然后在编写任何代码前阅读 [rules/ui-sdk.md](./rules/ui-sdk.md)：
+
+```bash
+npx shadcn@latest init --base ui-sdk --preset <style> --template vite --name <app> --no-monorepo -y
 ```
 
 然后：
@@ -83,8 +89,8 @@ ls <resolvedPaths.ui>/*.tsx | wc -l
 
 然后在应用根部接入 providers：
 
-- 使用 `TooltipProvider` 包裹应用。
-- Base UI：使用 `toast` 组件中的 `Toaster` 包裹应用，并调用 `toast.add({ title, description, type })`。Radix：渲染 `sonner` 中的 `<Toaster />`。
+- 用 `TooltipProvider` 包裹应用。UI SDK 没有这个 Provider，也无需使用。
+- Base UI：用 `toast` 组件中的 `Toaster` 包裹应用，并调用 `toast.add({ title, description, type })`。UI SDK：用 `toast` 组件中的 `Toaster` 包裹应用，并调用 `toast(title, { description })` 或 `toast.success(title)`。Radix：渲染 `sonner` 中的 `<Toaster />`。
 
 然后对应用源代码进行类型检查。在 Vite 应用中，根目录的 `tsc --noEmit` 不会检查任何内容，因为根 tsconfig 只有项目引用：
 
@@ -124,7 +130,7 @@ DESIGN.md 通常包含 YAML frontmatter（`colors`、`typography`、`rounded`、
 
 ## 第 4 步：将令牌映射到主题
 
-只编辑 `tailwindCssFile`。DESIGN.md 提供十六进制值时保留这些值。不要将其转换为 OKLCH。
+仅编辑 `tailwindCssFile`。如果 DESIGN.md 提供了十六进制颜色值，请保留原值，无需转为 OKLCH。对于 UI SDK 项目，首行为 `@layer ui-sdk;`。确保它位于所有 `@import` 之前，以免 UI SDK 的运行时样式覆盖你的类。
 
 ### 角色映射
 
@@ -208,7 +214,7 @@ grep -ohE "rounded-(\[[^ \"]+\]|[a-z0-9]+)" <ui>/*.tsx | sort | uniq -c
 
 ### 字体
 
-品牌字体通常需要授权。使用 DESIGN.md 指定的替代字体，通过项目的包管理器从 Fontsource 安装，并在 CSS 文件顶部导入引用的每个字族：
+品牌字体通常受许可证约束。使用 DESIGN.md 指定的替代字体，通过项目的包管理器从 Fontsource 安装，并在 CSS 文件顶部导入所引用的每种字形和字重（UI SDK 项目中放在 `@layer ui-sdk;` 下方）：
 
 ```bash
 npm install @fontsource-variable/inter @fontsource-variable/cormorant-garamond @fontsource-variable/jetbrains-mono
@@ -347,10 +353,13 @@ npm install @fontsource-variable/inter @fontsource-variable/cormorant-garamond @
 | `Sidebar`           | 默认侧边栏是 `fixed`，会脱离预览框。                                           | `<SidebarProvider className="min-h-0">` + `<Sidebar collapsible="none">`。   |
 | `MessageFooter`     | 放在 `MessageContent` 旁边时，会变成被挤压的 flex 列。                          | 将它放在 `MessageContent` 内。                                               |
 | `Select`（base）    | `SelectValue` 显示原始值。                                                     | 为 `Select` 传入 `items`。                                                   |
+| `Slider`（ui-sdk） | 数字类型的 `defaultValue` 会渲染两个重叠的滑块。 | 请传入数组，例如 `defaultValue={[50]}`。 |
+| `Calendar`（ui-sdk） | 没有 `selected` 或 `onSelect`，值采用 ISO 日期字符串，而非 `Date`。 | `value` 与 `onValueChange` 搭配使用，从 `@ui-sdk/react/date` 导入 `todayDate()`。 |
+| 弹层（ui-sdk） | 弹层就地渲染，外层元素的 `*:w-full` 会让展开的弹层被拉伸。 | 使用 `*:not-[:where([popover])]:w-full`。无需用 `z-50` 调整层叠顺序。 |
 | `Resizable`         | react-resizable-panels v4 移除了 `direction` 和数字尺寸。                       | 使用 `orientation="horizontal"`、`defaultSize="40%"`。                       |
-| `DirectionProvider` | provider 本身不会翻转布局。                                                   | 同时在包装器上设置 `dir="rtl"`。                                             |
+| `DirectionProvider` | 单用 Provider 不会翻转布局。UI SDK 没有 Provider。 | 还需要在容器上设置 `dir="rtl"`。UI SDK 只需设置 `dir`。 |
 | `NavigationMenu`    | 内容被示例框裁剪。                                                            | 在该框中保留底部内边距。                                                      |
-| Header 导航链接     | `Button` 会渲染为 `<button>`。                                                | Base：`nativeButton={false} render={<a href="#…" />}`。Radix：`asChild`。       |
+| 页眉导航链接 | `Button` 会渲染 `<button>`。 | 使用 `render={<a href="#…" />}`，并在 Base 中加上 `nativeButton={false}`。Radix 使用 `asChild`。 |
 
 ### 覆盖率检查
 
@@ -359,7 +368,7 @@ node <skill-dir>/scripts/showcase-coverage.mjs src/components/ui src   # Vite.
 node <skill-dir>/scripts/showcase-coverage.mjs components/ui app      # Next.js.
 ```
 
-它会列出没有被任何展示文件导入的组件文件。修复这些问题，直到列表为空。在 Base UI 项目中，`add --all` 会同时安装 `toast` 和 `sonner`；在 Feedback 区块中将 `sonner` 放在 `toast` 旁边展示，这样列表才能清空。
+它会列出没有被展示文件导入的所有组件文件。逐一处理，直至列表为空。`add --all` 会在 Base UI 项目中同时安装 `toast` 和 `sonner`。在反馈分类中并排展示 `sonner` 和 `toast`，即可清空列表。UI SDK 项目只会安装 `toast`。
 
 ---
 

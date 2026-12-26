@@ -26,9 +26,10 @@ npx shadcn@latest init [components...] [options]
 在现有项目中初始化 shadcn/ui，或者在提供 `--name` 时创建一个新项目。也可以在同一步骤中选择性安装组件。
 
 | 标志                    | 简写 | 描述                                                     | 默认值 |
-| ----------------------- | ---- | -------------------------------------------------------- | ------ |
+| ----------------------- | ----- | --------------------------------------------------------- | ------- |
 | `--template <template>` | `-t` | 模板（next、start、vite、next-monorepo、react-router）   | —      |
 | `--preset [name]`       | `-p` | 预设配置（named、code 或 URL）                           | —      |
+| `--base <base>` | `-b` | 组件库（`base`、`radix`、`aria`、`ui-sdk`） | — |
 | `--yes`                 | `-y` | 跳过确认提示                                             | `true` |
 | `--defaults`            | `-d` | 使用默认值（`--template=next --preset=base-nova`）       | `false` |
 | `--force`               | `-f` | 强制覆盖现有配置                                         | `false` |
@@ -51,7 +52,7 @@ npx shadcn@latest apply [preset] [options]
 将预设应用到现有项目，覆盖由预设驱动的配置、字体、CSS 变量以及检测到的 UI 组件。
 
 | 标志                | 简写 | 描述                                   | 默认值 |
-| ------------------- | ---- | -------------------------------------- | ------ |
+| ------------------- | ----- | ------------------------------------------ | ------- |
 | `--preset <preset>` | —    | 预设配置（named、code 或 URL）         | —      |
 | `--yes`             | `-y` | 跳过确认提示                           | `false` |
 | `--cwd <cwd>`       | `-c` | 工作目录                               | 当前   |
@@ -72,7 +73,7 @@ npx shadcn@latest add [components...] [options]
 GitHub 项目地址（`owner/repo/item`）、URL 或本地路径。
 
 | 标志            | 简写 | 描述                                                                                                     | 默认值 |
-| --------------- | ---- | -------------------------------------------------------------------------------------------------------- | ------ |
+| --------------- | ----- | -------------------------------------------------------------------------------------------------------------------- | ------- |
 | `--yes`         | `-y` | 跳过确认提示                                                                                             | `false` |
 | `--overwrite`   | `-o` | 覆盖现有文件                                                                                             | `false` |
 | `--cwd <cwd>`   | `-c` | 工作目录                                                                                                 | 当前   |
@@ -136,7 +137,7 @@ npx shadcn@latest search [registries...] [options]
 在注册表中进行模糊搜索。也可别名为 `npx shadcn@latest list`。支持命名空间（`@acme`）、公共 GitHub 注册表源（`owner/repo`）以及注册表目录 URL。若不使用 `-q`，则列出所有条目。当未传入注册表时，会搜索 `components.json` 中配置的每个注册表。
 
 | 标志                | 简写 | 描述                                       | 默认值 |
-| ------------------- | ---- | ------------------------------------------ | ------- |
+| ------------------- | ----- | ------------------------------------------------- | ------- |
 | `--query <query>`   | `-q`  | 搜索查询                                     | —       |
 | `--type <type>`     | `-t`  | 按条目类型过滤（例如 `ui`、`block`、`hook`）；用逗号分隔 | —       |
 | `--limit <number>`  | `-l`  | 显示的最大条目数                             | `100`   |
@@ -176,7 +177,7 @@ button
   examples  https://raw.githubusercontent.com/.../examples/button-example.tsx
 ```
 
-某些组件会包含指向底层库的 `api` 链接（例如命令组件对应的 `cmdk`）。
+某些组件包含指向基础库的 `api` 链接（例如 command 组件的 `cmdk`）。在 `ui-sdk` 项目中，`docs` 链接指向 ui-sdk.dev；如果是仅由 shadcn 提供的组件，则指向 Base UI 页面。`node_modules/@ui-sdk/react/docs/` 中也附带了相同的 UI SDK 文档。
 
 ### `diff` — 检查更新
 
@@ -191,13 +192,13 @@ npx shadcn@latest info [options]
 显示项目信息和 `components.json` 配置。请先运行此命令，以发现项目的框架、别名、Tailwind 版本和已解析路径。
 
 | 标志          | 简写 | 描述           | 默认值 |
-| ------------- | ---- | -------------- | ------ |
+| ------------- | ----- | ----------------- | ------- |
 | `--cwd <cwd>` | `-c` | 工作目录       | 当前   |
 
 **项目资讯字段：**
 
 | 字段                 | 类型      | 含义                                                                 |
-| -------------------- | --------- | -------------------------------------------------------------------- |
+| -------------------- | --------- | ------------------------------------------------------------------ |
 | `framework`         | `string`  | 检测到的框架（`next`、`vite`、`react-router`、`start` 等）         |
 | `frameworkVersion`  | `string`  | 框架版本（例如 `15.2.4`）                                            |
 | `isSrcDir`          | `boolean` | 项目是否使用 `src/` 目录                                              |
@@ -212,8 +213,8 @@ npx shadcn@latest info [options]
 **components.json 字段：**
 
 | 字段                 | 类型      | 含义                                                                                 |
-| -------------------- | --------- | ------------------------------------------------------------------------------------ |
-| `base`               | `string`  | 基础库（`radix` 或 `base`）——决定组件 API 和可用属性                                |
+| -------------------- | --------- | ------------------------------------------------------------------------------------------ |
+| `base` | `string` | 基础组件库（`base`、`radix`、`aria`、`ui-sdk`）。决定组件 API 和属性 |
 | `style`              | `string`  | 视觉风格（例如 `nova`、`vega`）                                                       |
 | `rsc`                | `boolean` | 配置中的 RSC 标志                                                                    |
 | `tsx`                | `boolean` | TypeScript 标志                                                                       |
@@ -243,7 +244,7 @@ npx shadcn@latest build [registry] [options]
 关于编写规则、`include`、条目定义、`registryDependencies` 以及 GitHub 注册表行为，请参见 [registry.md](./registry.md)。
 
 | 标志              | 简写 | 描述           | 默认值       |
-| ----------------- | ---- | -------------- | ------------ |
+| ----------------- | ----- | ----------------- | ------------ |
 | `--output <path>` | `-o` | 输出目录       | `./public/r` |
 | `--cwd <cwd>`     | `-c` | 工作目录       | 当前         |
 
@@ -283,4 +284,4 @@ npx shadcn@latest build [registry] [options]
 - **合并** → `npx shadcn@latest init --preset <code> --force --no-reinstall`，然后运行 `npx shadcn@latest info` 获取已安装组件列表，并使用 [智能合并工作流](./SKILL.md#updating-components) 逐个更新，同时保留本地更改。适用于用户已经自定义组件的情况。
 - **跳过** → `npx shadcn@latest init --preset <code> --force --no-reinstall`。仅更新配置和 CSS 变量，现有组件保持原样。
 
-始终在用户项目目录中运行预设命令。`apply` 仅适用于包含 `components.json` 文件的现有项目。CLI 会自动保留 `components.json` 中当前的 base（`base` 或 `radix`）。如果必须使用临时/空白目录（例如用于 `--dry-run` 对比），请显式传入 `--base <current-base>` —— 预设代码不包含 base。
+请始终在用户的项目目录内运行预设命令。`apply` 只适用于已有 `components.json` 文件的项目。CLI 会从 `components.json` 自动保留当前基座（`base`、`radix`、`aria` 或 `ui-sdk`）。如果必须使用临时目录（例如通过 `--dry-run` 对比），请显式传入 `--base <current-base>`，预设代码不包含基座信息。

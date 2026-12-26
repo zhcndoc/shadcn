@@ -100,6 +100,15 @@ toast.add({
 })
 ```
 
+在 UI SDK 项目中，在应用根节点渲染一次 `Toaster`，并在同一组件中调用 `toast()`。参阅 [ui-sdk.md](./ui-sdk.md#toast)。
+
+```tsx
+import { toast } from "@/components/ui/toast"
+
+toast("Changes saved.")
+toast.error("Something went wrong.")
+```
+
 对于 Radix 和 React Aria 项目，请使用 Sonner：
 
 ```tsx

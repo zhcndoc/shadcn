@@ -1,6 +1,6 @@
 ---
 name: shadcn
-description: Manages shadcn components and projects — adding, searching, fixing, debugging, styling, and composing UI, including chat interfaces. Provides project context, component docs, and usage examples. Applies when working with shadcn/ui, component registries, presets, --preset codes, or any project with a components.json file. Also triggers for "shadcn init", "create an app with --preset", "switch to --preset", and for building a design system or applying a DESIGN.md or brand spec to shadcn/ui.
+description: 管理 shadcn 组件和项目，涵盖添加、搜索、修复、调试、设置样式与组合界面，包括聊天界面。提供项目上下文、组件文档与用法示例。适用于 shadcn/ui、组件注册表、预设、--preset 代码，或包含 components.json 的项目。也适用于“shadcn init”“使用 --preset 创建应用”“切换至 --preset”等请求，以及构建设计系统或将 DESIGN.md 或品牌规范应用到 shadcn/ui 的情况，包括使用 UI SDK（`--base ui-sdk`）。
 user-invocable: false
 allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(bunx --bun shadcn@latest *)
 ---
@@ -52,7 +52,7 @@ allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(b
 ### 组件结构 → [composition.md](./rules/composition.md)
 
 - **项目始终在其组内。** `SelectItem` → `SelectGroup`。`DropdownMenuItem` → `DropdownMenuGroup`。`CommandItem` → `CommandGroup`。
-- **使用 `asChild` (radix) 或 `render` (base) 自定义触发器。** 从 `npx shadcn@latest info` 检查 `base` 字段。→ [base-vs-radix.md](./rules/base-vs-radix.md)
+- **自定义触发器请在 radix 中用 `asChild`，在 base 或 ui-sdk 中用 `render`。** 从 `npx shadcn@latest info` 检查 `base` 字段。参阅 [base-vs-radix.md](./rules/base-vs-radix.md) 和 [ui-sdk.md](./rules/ui-sdk.md)。
 - **对话框、工作表和抽屉始终需要标题。** `DialogTitle`、`SheetTitle`、`DrawerTitle` 为可访问性所必需。如果视觉隐藏，使用 `className="sr-only"`。
 - **使用完整的卡片组合。** `CardHeader`/`CardTitle`/`CardDescription`/`CardContent`/`CardFooter`。不要把所有内容都堆在 `CardContent` 里。
 - **按钮没有 `isPending`/`isLoading`。** 与 `Spinner` + `data-icon` + `disabled` 组合使用。
@@ -64,9 +64,7 @@ allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(b
 - **Use existing components before custom markup.** Check if a component exists before writing a styled `div`.
 - **Callouts use `Alert`.** Don't build custom styled divs.
 - **Empty states use `Empty`.** Don't build custom empty state markup.
-- **Toast follows the project base.** Use `toast` from the `toast` component for
-  Base UI projects. Use `toast()` from `sonner` for Radix and React Aria
-  projects.
+- **Toast 的用法取决于项目基座。** Base UI（`toast.add()`）和 UI SDK（`toast()`）项目使用 `toast` 组件。Radix 与 React Aria 项目使用 `sonner` 的 `toast()`。
 - **Use `Separator`** instead of `<hr>` or `<div className="border-t">`.
 - **Use `Skeleton`** for loading placeholders. No custom `animate-pulse` divs.
 - **Use `Badge`** instead of custom styled spans.
@@ -138,7 +136,7 @@ allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(b
 | Data display               | `Table`, `Card`, `Badge`, `Avatar`                                                                  |
 | Navigation                 | `Sidebar`, `NavigationMenu`, `Breadcrumb`, `Tabs`, `Pagination`                                     |
 | Overlays                   | `Dialog` (modal), `Sheet` (side panel), `Drawer` (bottom sheet), `AlertDialog` (confirmation)       |
-| Feedback                   | `toast` (Base UI), `sonner` (Radix/Aria), `Alert`, `Progress`, `Skeleton`, `Spinner`                 |
+| 反馈 | `toast`（Base UI / UI SDK）、`sonner`（Radix / Aria）、`Alert`、`Progress`、`Skeleton`、`Spinner` |
 | Command palette            | `Command` inside `Dialog`                                                                           |
 | Charts                     | `Chart` (wraps Recharts)                                                                            |
 | Layout                     | `Card`, `Separator`, `Resizable`, `ScrollArea`, `Accordion`, `Collapsible`                          |
@@ -156,7 +154,7 @@ The injected project context contains these key fields:
 - **`tailwindVersion`** → `"v4"` uses `@theme inline` blocks; `"v3"` uses `tailwind.config.js`.
 - **`tailwindCssFile`** → the global CSS file where custom CSS variables are defined. Always edit this file, never create a new one.
 - **`style`** → component visual treatment (e.g. `nova`, `vega`).
-- **`base`** → primitive library (`radix` or `base`). Affects component APIs and available props.
+- **`base`** 对应基础组件库（`base`、`radix`、`aria` 或 `ui-sdk`），会影响组件 API 与可用属性。在 `ui-sdk` 项目中编写代码前，请先阅读 [rules/ui-sdk.md](./rules/ui-sdk.md)。
 - **`iconLibrary`** → determines icon imports. Use `lucide-react` for `lucide`, `@tabler/icons-react` for `tabler`, etc. Never assume `lucide-react`.
 - **`resolvedPaths`** → exact file-system destinations for components, utils, hooks, etc.
 - **`framework`** → routing and file conventions (e.g. Next.js App Router vs Vite SPA).
@@ -192,13 +190,13 @@ npx shadcn@latest docs button dialog select
    - **Partial**: `npx shadcn@latest apply <code> --only theme,font`. Updates only the selected preset parts without reinstalling UI components. Supported values are `theme` and `font`; comma-separated combinations are allowed. `icon` is intentionally not supported, because icon changes may require full component reinstall and transforms.
    - **Merge**: `npx shadcn@latest init --preset <code> --force --no-reinstall`, then run `npx shadcn@latest info` to list installed components, then for each installed component use `--dry-run` and `--diff` to [smart merge](#updating-components) it individually.
    - **Skip**: `npx shadcn@latest init --preset <code> --force --no-reinstall`. Only updates config and CSS, leaves components as-is.
-   - **Important**: Always run preset commands inside the user's project directory. `apply` only works in an existing project with a `components.json` file. The CLI automatically preserves the current base (`base` vs `radix`) from `components.json`. If you must use a scratch/temp directory (e.g. for `--dry-run` comparisons), pass `--base <current-base>` explicitly — preset codes do not encode the base.
+   - **重要**：请始终在用户的项目目录内运行预设命令。`apply` 只适用于已有 `components.json` 文件的项目。CLI 会从 `components.json` 自动保留当前基座（`base`、`radix`、`aria` 或 `ui-sdk`）。如果必须使用临时目录（例如通过 `--dry-run` 对比），请显式传入 `--base <current-base>`，预设代码不包含基座信息。
 
 ## 根据 DESIGN.md 构建设计系统
 
 当用户要求根据 `DESIGN.md`（或品牌规范）构建设计系统时，无论是否提供 preset，都应完整遵循 [design-system.md](./design-system.md)：
 
-1. 使用 `init --preset <code> --template <vite|next> --name <app> --no-monorepo -y`。没有 preset code 时，选择最接近的样式并传入 `--base base --preset <style>`，然后运行 `add --all -y`。
+1. `init --preset <code> --template <vite|next> --name <app> --no-monorepo -y`。未提供预设代码时，选择最接近的样式并传入 `--base base --preset <style>`。用户要求 UI SDK 时，请用 `--base ui-sdk`。然后运行 `add --all -y`。
 2. 编辑前阅读 DESIGN.md 的 frontmatter、Do's and Don'ts 以及 Known Gaps。
 3. 将其中的令牌映射到 `tailwindCssFile` 中的 shadcn 变量。固定圆角比例、阴影、字体和 `type-*` 工具类。
 4. 通过编辑组件的 `cva` 变体重新设置样式，同时调整所有控件的高度。
@@ -220,20 +218,21 @@ When the user asks to update a component from upstream while keeping their local
 ## 快速参考
 
 ```bash
-# 创建新项目。
+# Create a new project.
 npx shadcn@latest init --name my-app --preset base-nova
 npx shadcn@latest init --name my-app --preset a2r6bw --template vite
 
-# 创建 monorepo 项目。
 # Create a design system app (then follow design-system.md).
 npx shadcn@latest init --name my-ds --preset b0 --template vite --no-monorepo -y
 npx shadcn@latest init --name my-ds --base base --preset maia --template vite --no-monorepo -y
+npx shadcn@latest init --name my-ds --base ui-sdk --preset maia --template vite --no-monorepo -y
 npx shadcn@latest add --all -y
 
+# Create a monorepo project.
 npx shadcn@latest init --name my-app --preset base-nova --monorepo
 npx shadcn@latest init --name my-app --preset base-nova --template next --monorepo
 
-# 初始化现有项目。
+# Initialize existing project.
 npx shadcn@latest init --preset base-nova
 npx shadcn@latest init --defaults  # shortcut: --template=next --preset=nova (base style implied)
 
@@ -256,30 +255,28 @@ npx shadcn@latest add @magicui/shimmer-button
 npx shadcn@latest add owner/repo/item
 npx shadcn@latest add --all
 
-# 在添加/更新前预览更改。
+# Preview changes before adding/updating.
 npx shadcn@latest add button --dry-run
 npx shadcn@latest add button --diff button.tsx
 npx shadcn@latest add @acme/form --view button.tsx
 npx shadcn@latest add owner/repo/item --dry-run
 
-# 搜索注册表。
+# Search registries.
 npx shadcn@latest search @shadcn -q "sidebar"
 npx shadcn@latest search @tailark -q "stats"
 npx shadcn@latest search owner/repo -q "login"
 npx shadcn@latest search                          # all configured registries
 npx shadcn@latest search @shadcn -q "menu" -t ui  # filter by item type
 
-# 获取组件文档和示例 URL。
+# Get component docs and example URLs.
 npx shadcn@latest docs button dialog select
 
-# 查看注册表项目详情（适用于尚未安装的项目）。
+# View registry item details (for items not yet installed).
 npx shadcn@latest view @shadcn/button
 npx shadcn@latest view owner/repo/item
 ```
 
-**Named presets:** `nova`, `vega`, `maia`, `lyra`, `mira`, `luma`
-**Templates:** `next`, `vite`, `start`, `react-router`, `astro` (all support `--monorepo`) and `laravel` (not supported for monorepo)
-**Preset codes:** Version-prefixed base62 strings (e.g. `a2r6bw` or `b0`), from [ui.shadcn.com](https://ui.shadcn.com).
+**具名预设：** `nova`、`vega`、`maia`、`lyra`、`mira`、`luma`、`rhea`、`sera`。**基座：** `base`（Base UI，默认）、`radix`、`aria`（React Aria）和 `ui-sdk`（UI SDK，beta）。**模板：** `next`、`vite`、`start`、`react-router`、`astro`（均支持 `--monorepo`）和 `laravel`（不支持 monorepo）。**预设代码：** 采用版本前缀的 base62 字符串（例如 `a2r6bw` 或 `b0`），来自 [ui.shadcn.com](https://ui.shadcn.com)。
 
 ## 详细参考
 
@@ -289,6 +286,7 @@ npx shadcn@latest view owner/repo/item
 - [rules/icons.md](./rules/icons.md) — data-icon, icon sizing, passing icons as objects
 - [rules/styling.md](./rules/styling.md) — Semantic colors, variants, className, spacing, size, truncate, dark mode, cn(), z-index
 - [rules/base-vs-radix.md](./rules/base-vs-radix.md) — asChild vs render, Select, ToggleGroup, Slider, Accordion
+- [rules/ui-sdk.md](./rules/ui-sdk.md)：UI SDK 项目的已安装文档、`@layer ui-sdk` 声明、无需 Provider、Select、Slider、Accordion、Checkbox、Calendar、toast、就地渲染的弹层、数据属性和缺少的子组件
 - [cli.md](./cli.md) — Commands, flags, presets, templates
 - [registry.md](./registry.md) — Authoring source registries, `include`, item definitions, dependencies, GitHub registry rules
 - [customization.md](./customization.md) — Theming, CSS variables, extending components
